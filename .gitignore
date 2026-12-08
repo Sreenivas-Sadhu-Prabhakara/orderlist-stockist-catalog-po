@@ -1,0 +1,16 @@
+# the built binary
+/orderlist-stockist-catalog-po
+/orderlist-stockist-catalog-po.exe
+
+# the stockist's catalog, retailers and orders — never commit them
+*-data.json
+*-data.json.tmp-*
+*.csv
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+node_modules/

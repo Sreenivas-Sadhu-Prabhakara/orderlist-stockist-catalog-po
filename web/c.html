@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Order from your stockist · OrderList</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script src="/assets/theme-init.js"></script>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/accent.css">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> <span id="stockist">Your stockist</span> <span class="tag">OrderList</span></span>
+    <span class="sp"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow" id="for-whom">Price and stock list</p>
+    <h1>Tap quantities, send your order</h1>
+    <p class="lede" id="terms">Prices and stock are live. Your order goes to the stockist as a priced purchase order.</p>
+  </section>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <section class="card panel">
+    <div class="field"><label for="q">Find an item</label><input type="search" id="q" placeholder="name or SKU"></div>
+    <ul class="cat" id="cat"></ul>
+    <p class="empty" id="cat-empty" hidden>Nothing matches.</p>
+  </section>
+
+  <section class="card panel" id="review" hidden>
+    <h2>Your order</h2>
+    <ul class="problems" id="problems"></ul>
+    <div class="tablewrap"><table class="breakdown"><tbody id="lines"></tbody></table></div>
+    <div class="field"><label for="note">Note for the stockist <span class="hint">optional</span></label><input type="text" id="note" maxlength="500"></div>
+  </section>
+
+  <section class="card panel" id="done" hidden></section>
+
+  <section class="card panel">
+    <h2>Your recent orders</h2>
+    <div class="tablewrap"><table class="breakdown"><tbody id="mine"></tbody></table></div>
+    <p class="empty" id="mine-empty">No orders yet.</p>
+  </section>
+</main>
+
+<div class="cartbar">
+  <div class="wrap">
+    <span class="sum" id="sum">No items yet</span>
+    <span class="sp"></span>
+    <button class="btn primary" type="button" id="send" disabled>Send order</button>
+  </div>
+</div>
+
+<script src="/assets/ui.js"></script>
+<script src="/assets/common.js"></script>
+<script src="/assets/c.js"></script>
+</body>
+</html>

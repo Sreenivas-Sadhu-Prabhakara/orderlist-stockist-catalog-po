@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>OrderList — Stockist Catalog-to-PO · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for super-stockists and wholesalers: give each retailer a private catalog link with live price and stock, and turn what they tap — or the WhatsApp message they still send — into a structured, priced purchase order with GST or VAT columns.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> OrderList <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Retail &amp; distribution · India and the Philippines</p>
+    <h1>Stockist catalog link in, priced purchase order out</h1>
+    <p class="lede">Retailers order from their super-stockist by WhatsApp text — "parle g 10 box, maggi x24, salt 20" — and somebody at the stockist re-keys it, gets a line wrong, and the dispute starts at delivery. OrderList gives each retailer a private link to the stockist's live price and stock list. They tap quantities; the stockist gets a structured purchase order with every line priced and every tax column filled.</p>
+    <div class="who">
+      <span class="pill">Super-stockists, wholesalers, distributors and their retailers</span>
+      <span class="pill reg">CGST + SGST / IGST (IGST Act 2017 ss. 7, 8, 10) · PH VAT (NIRC s. 106)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>A catalog link per retailer.</strong> The stockist keeps one catalog — SKU, name with pack size, HSN code, unit, price, MRP, tax rate, case size, minimum order and stock. Each retailer account gets a private link carrying a 128-bit secret. Opening it shows the catalog at that retailer's price (after their standing trade discount) with stock shown as <em>in stock / low / out</em> or as exact units, the stockist's choice.</p>
+    <p><strong>Tap to order.</strong> On the link, the retailer taps + and − or types a quantity. Case-only items step a whole case at a time; an item with a minimum starts at the minimum. Every change is priced by the stockist's server — the page itself computes nothing — and anything that would stop the order (short stock, under the minimum, not a whole case) is named before they can send it.</p>
+    <p><strong>A structured, priced purchase order.</strong> Sending it places a numbered PO (<code>PO-000001</code>, prefix and counter yours) with each line frozen at the price the retailer saw: quantity, unit price, gross, trade discount, taxable value, tax rate, and the tax columns the supply needs — CGST and SGST, IGST, or VAT — plus a summary by rate. The stock is held the moment the order is placed, so the next retailer sees what is really left.</p>
+    <p><strong>Read a WhatsApp order.</strong> Retailers who still send a message are not turned away. Paste it in; each line is read against the catalog — the WhatsApp timestamp prefix stripped, quantities found in "10 box", "x 24", "*5", "2 dz", "12 pkts", case counts multiplied out by the item's case size, and pack sizes ("70g", "1kg") used to tell variants apart. Every line comes back <em>matched</em>, <em>check</em> (two close candidates, no quantity, a case count on an item with no case size) or <em>unmatched</em>, so a human looks only at the lines that need one.</p>
+    <p><strong>Confirm, amend, dispatch.</strong> A placed order can be amended — cut to what is on the shelf — keeping the price on its existing lines; then confirmed, dispatched or cancelled, and a cancel puts the stock back. Each move writes the order confirmation as a WhatsApp-ready message and a click-to-chat link to the retailer's number.</p>
+
+    <h2>Worked example</h2>
+    <p>A Bengaluru stockist (state code 29) sets catalog prices exclusive of GST. Ganesh Stores, also in Karnataka, has a 2% trade discount and taps 48 Parle-G 70g at ₹4.50 (18%), one case of 96 Maggi 70g at ₹13.00 (12%) and 10 Tata Salt 1kg at ₹25.00 (0%). Rates here are illustrative — set your own per item.</p>
+    <pre>PO-000001  Ganesh Stores  intra-state: CGST + SGST  trade discount 2%
+
+item                 qty     rate    gross    disc   taxable  tax%    CGST    SGST     total
+Parle-G Biscuit 70g   48     4.50   216.00    4.32    211.68   18    19.05   19.05    249.78
+Maggi Noodles 70g     96    13.00  1248.00   24.96   1223.04   12    73.38   73.38   1369.80
+Tata Salt 1kg         10    25.00   250.00    5.00    245.00    0     0.00    0.00    245.00
+
+gross 1,714.00 · discount −34.28 · taxable 1,679.72 · CGST 92.43 · SGST 92.43
+total ₹1,864.58</pre>
+    <p>CGST on the biscuits is 211.68 × 9% = 19.0512, rounded half up to ₹19.05; SGST is worked the same way on its own. Had the retailer's GSTIN started 33 (Tamil Nadu), the same lines would carry IGST at the full rate instead. Every amount is held in paise, never as a binary float.</p>
+
+    <h2>Who it's for</h2>
+    <p>Super-stockists, C&amp;F agents, wholesalers and distributors in <strong>India</strong> and the <strong>Philippines</strong> serving dozens of retailer accounts — kiranas, sari-sari stores, chemists, hardware counters — and the retailers who order from them. It suits an operation where one person takes orders on a phone all morning and another bills them in the afternoon.</p>
+
+    <h2>The rules it implements</h2>
+    <h3>India: which GST columns an order carries</h3>
+    <p>A supply of goods where the supplier's location and the place of supply are in the same state is an <strong>intra-State supply</strong>, taxed as CGST plus SGST (or UTGST); where they are in different states it is an <strong>inter-State supply</strong>, taxed as IGST — <strong>Integrated Goods and Services Tax Act, 2017, sections 7 and 8</strong>. For goods moved to the buyer, the place of supply is where the movement ends — <strong>section 10</strong> of the same Act. The tool compares the stockist's state with the retailer's delivery state (taken from their GSTIN's first two digits unless you set it) and lays the columns out accordingly. When a retailer's state is not recorded it assumes intra-State and says so on the PO.</p>
+    <p>CGST and SGST are each charged at half the item's rate and each rounded on its own, as they appear on a tax invoice. The per-item rate is <strong>yours to set — check current rules</strong>: GST rates are revised by the GST Council and differ by HSN code.</p>
+    <h3>India: GSTIN</h3>
+    <p>A GSTIN is fifteen characters: a two-digit state code, the holder's PAN, an entity number, the letter Z, and a check character computed over the first fourteen. The tool checks the shape, the state code and the check character, and refuses a GSTIN that fails — a PO carrying a mistyped GSTIN is the start of exactly the dispute this tool exists to prevent. It does not look the GSTIN up anywhere.</p>
+    <h3>Philippines: VAT</h3>
+    <p>A VAT-registered seller adds output VAT on the sale of goods — <strong>National Internal Revenue Code (Tax Code), section 106</strong>, at 12% for most goods. The rate is per item, so an exempt or zero-rated line carries 0. A stockist who is not VAT-registered turns VAT off; the PO then has no tax column, and the percentage tax such a seller may owe is outside this tool.</p>
+    <h3>Prices that already include tax</h3>
+    <p>If catalog prices include GST or VAT (common with VAT-inclusive pricing in the Philippines), the taxable value is backed out as net × 100 / (100 + rate), rounded half up, and the tax is the remainder, so the line total is exactly the price the retailer saw.</p>
+    <h3>WhatsApp confirmations</h3>
+    <p>The tool sends nothing. It writes the confirmation as text for the WhatsApp Business app and a <code>wa.me</code> click-to-chat link. If you send through a WhatsApp Business Solution Provider, business-initiated messages on the WhatsApp Business Platform must use a message template your provider has approved; the tool suggests one and fills in its five variables for each order.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/orderlist-stockist-catalog-po
+cd orderlist-stockist-catalog-po
+go build -o orderlist .
+./orderlist                                   # console on http://127.0.0.1:8080
+
+# serve retailer links on the shop network too (catalog pages only)
+./orderlist -share-addr 0.0.0.0:8081 -data ~/orderlist.json
+
+go test ./...</pre>
+    <p>The console binds to loopback. Retailer links are served from a <strong>second listener</strong> that carries only the catalog page, its assets and the four calls behind it — no console route exists on it — so you can expose that one port on your network, or through a tunnel you run, without exposing your book. Start in <strong>Settings</strong> (market, your state, prices inclusive or not), add your catalog by hand or import a CSV, add retailers, and send each their link.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>, written with owner-only permissions and atomically (temporary file, then rename). It holds the catalog, retailer accounts and their link secrets, and every order with its history. Back it up by copying the file. The tool makes no outbound network call: no account, no telemetry, no update check, no third-party script or font.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Private catalog links</h3><p>One per retailer, a 128-bit secret, at that retailer's price. "New link" retires a link that was forwarded too widely.</p></div>
+      <div class="feat"><h3>Live stock, held on order</h3><p>Placing an order holds its stock; cancelling returns it. Retailers see bands or exact units.</p></div>
+      <div class="feat"><h3>Case, minimum and stock rules</h3><p>Whole cases only, minimum order quantities and short stock are refused with the reason, before the order is sent.</p></div>
+      <div class="feat"><h3>GST and VAT columns</h3><p>CGST + SGST or IGST from the two states; VAT or none in the Philippines; a summary by rate; prices inclusive or exclusive.</p></div>
+      <div class="feat"><h3>WhatsApp order reader</h3><p>Paste the message; each line matched to a SKU with its quantity in units, or flagged for a human. Aliases teach it your retailers' spellings.</p></div>
+      <div class="feat"><h3>Frozen prices</h3><p>An order keeps the price the retailer saw. An amendment keeps it on existing lines.</p></div>
+      <div class="feat"><h3>Spreadsheet in and out</h3><p>Catalog CSV export and import (merge or replace, bad rows reported by line); each PO downloads as CSV with every tax column.</p></div>
+      <div class="feat"><h3>Print-ready PO</h3><p>Supplier, buyer, GSTINs, place of supply, HSN, lines, tax by rate and totals, printable to PDF from the browser.</p></div>
+    </div>
+
+    <div class="note">
+      <p><strong>A purchase order is not a tax invoice.</strong> Raise the invoice from your billing or accounting software; the PO is laid out so that step is a copy, not a re-key. The tool does not file returns, generate e-invoices or e-way bills, or talk to any government system.</p>
+      <p>Tax rates, exemptions and HSN requirements change. Every rate in the tool is one you set per item; confirm each against current rules before relying on the figures.</p>
+    </div>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

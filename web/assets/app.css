@@ -1,0 +1,87 @@
+/* OrderList — the few components the shared kit does not carry. Built from the
+   kit's tokens so light and dark both work. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; }
+h3.sub { margin: 22px 0 8px; font-size: .98rem; }
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+.empty { font-size: .9rem; color: var(--ink-3); }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 700px) { .row3, .row4, .row2 { grid-template-columns: 1fr 1fr; } }
+textarea { width: 100%; font: inherit; font-size: .9rem; padding: 11px 13px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); min-height: 150px; resize: vertical; }
+textarea:focus, input[type=search]:focus { outline: 2px solid var(--tool); outline-offset: 1px; border-color: var(--tool); }
+input[type=search], input[type=tel] { width: 100%; font: inherit; font-size: .95rem; padding: 11px 13px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); }
+input[type=tel]:focus { outline: 2px solid var(--tool); outline-offset: 1px; border-color: var(--tool); }
+label.check { display: flex; gap: 8px; align-items: center; font-size: .9rem; color: var(--ink-2); margin: 0 0 14px; }
+
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.counts .c { flex: 1 1 104px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .72rem;
+  padding: 3px 8px; border-radius: 6px; white-space: nowrap; border: 1px solid var(--line-2);
+  background: var(--surface-2); color: var(--ink-2); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.chip.bad { color: var(--bad); } .chip.bad::before { background: var(--bad); }
+.chip.warn { color: var(--warn); } .chip.warn::before { background: var(--warn); }
+.chip.ok { color: var(--ok); } .chip.ok::before { background: var(--ok); }
+.chip.tool { color: var(--tool-text); } .chip.tool::before { background: var(--tool); }
+
+.tablewrap { overflow-x: auto; }
+table.grid { min-width: 640px; }
+table.grid td.mono, .mono { font-family: var(--mono); font-size: .8rem; }
+table.grid td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); }
+table.grid td.acts { white-space: nowrap; }
+table.grid input, table.grid select { padding: 6px 8px; font-size: .85rem; }
+table.grid input.qty { width: 90px; text-align: right; }
+.mini { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); margin: 1px 2px; }
+.mini:hover { color: var(--ink); border-color: var(--ink-3); }
+.mini.danger:hover { color: var(--bad); border-color: var(--bad); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+a.btn { display: inline-block; text-decoration: none; }
+
+.problems { list-style: none; padding: 0; margin: 10px 0; }
+.problems li { font-size: .86rem; color: var(--bad); padding: 6px 0 6px 12px; border-left: 3px solid var(--bad); margin: 4px 0; }
+
+/* the purchase order document */
+.po { border: 1px solid var(--line-2); border-radius: var(--radius); padding: 20px; margin-top: 18px; background: var(--surface); }
+.po .head { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; border-bottom: 2px solid var(--tool); padding-bottom: 12px; }
+.po .head h2 { margin: 0; font-size: 1.3rem; }
+.po .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 14px 0; font-size: .88rem; }
+.po .parties .k { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+.po .parties p { margin: 2px 0; }
+.po table { font-size: .82rem; }
+.po .totals { margin-left: auto; max-width: 340px; }
+.wa { font-family: var(--mono); font-size: .8rem; min-height: 220px; }
+
+/* retailer catalog */
+.cat { list-style: none; padding: 0; margin: 0; }
+.cat li { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cat .nm { font-weight: 700; }
+.cat .meta { font-size: .8rem; color: var(--ink-3); }
+.cat .pr { font-family: var(--mono); font-size: .9rem; }
+.stepper { display: flex; align-items: center; gap: 6px; }
+.stepper button { font: inherit; font-weight: 700; width: 40px; height: 40px; border-radius: 9px; cursor: pointer;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); }
+.stepper button:disabled { opacity: .4; cursor: not-allowed; }
+.stepper input { width: 74px; text-align: center; padding: 9px 6px; }
+.cartbar { position: sticky; bottom: 0; z-index: 10; background: var(--surface); border-top: 2px solid var(--tool);
+  padding: 12px 0; margin-top: 18px; }
+.cartbar .wrap { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.cartbar .sum { font-family: var(--mono); font-size: .95rem; font-weight: 700; }
+.cartbar .sp { margin-left: auto; }
+
+@media print {
+  .tabs, .flash, .no-print, .panel:not(.printing), .hero { display: none !important; }
+  .po { border: none; padding: 0; }
+}

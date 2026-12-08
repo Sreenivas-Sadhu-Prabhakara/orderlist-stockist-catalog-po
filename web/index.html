@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>OrderList — Stockist Catalog-to-PO · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> OrderList <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag mono" id="data-file" title="Where your order book is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Retail &amp; distribution · India and the Philippines</p>
+    <h1>Catalog link in, priced purchase order out</h1>
+    <p class="lede">Give each retailer a private link to your live price and stock list. They tap quantities; you get a structured purchase order with GST or VAT columns — no re-keying WhatsApp text. When they still send a message, paste it here and it is read against your catalog.</p>
+    <div class="who">
+      <span class="pill">Super-stockists, wholesalers, distributors</span>
+      <span class="pill reg">GST: CGST + SGST / IGST · PH VAT</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="orders" aria-pressed="true">Orders</button>
+    <button type="button" data-tab="new" aria-pressed="false">New order / paste WhatsApp</button>
+    <button type="button" data-tab="catalog" aria-pressed="false">Catalog</button>
+    <button type="button" data-tab="retailers" aria-pressed="false">Retailers &amp; links</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- orders -->
+  <section class="card panel" id="panel-orders">
+    <h2 class="no-print">Purchase orders</h2>
+    <div class="counts no-print" id="order-counts"></div>
+    <div class="tablewrap no-print">
+      <table class="breakdown grid">
+        <thead><tr><th>PO</th><th>Date</th><th>Retailer</th><th>From</th><th class="num">Lines</th><th class="num">Total</th><th>Status</th><th></th></tr></thead>
+        <tbody id="orders-body"></tbody>
+      </table>
+    </div>
+    <p class="empty no-print" id="orders-empty" hidden>No orders yet. Add your catalog and a retailer, then share their link — or paste a WhatsApp order under <em>New order</em>.</p>
+
+    <div id="po-wrap" hidden>
+      <div class="po" id="po"></div>
+      <div class="btnrow no-print" id="po-actions"></div>
+      <div id="po-amend" class="no-print" hidden>
+        <h3 class="sub">Amend quantities</h3>
+        <p class="hint">Only a placed order can be amended — cut a line to what is on the shelf, or set it to 0 to drop it. Lines already on the order keep the price the retailer was shown.</p>
+        <div class="tablewrap"><table class="breakdown grid"><tbody id="amend-body"></tbody></table></div>
+        <div class="btnrow"><button class="btn primary" type="button" id="amend-save">Save amendment</button><button class="btn ghost" type="button" id="amend-cancel">Close</button></div>
+      </div>
+      <div class="no-print">
+        <h3 class="sub">Order confirmation for WhatsApp</h3>
+        <p class="hint">Copy this into the WhatsApp Business app, or open it straight in a chat with the retailer. This tool sends nothing itself. If you send through a WhatsApp Business Solution Provider, business-initiated messages need a template your provider has approved; the suggested wording and its variables are below.</p>
+        <div class="field"><label for="wa-text">Message</label><textarea id="wa-text" class="wa" readonly></textarea></div>
+        <div class="btnrow"><button class="btn ghost" type="button" id="wa-copy">Copy message</button><a class="btn ghost" id="wa-link" target="_blank" rel="noopener noreferrer" hidden>Open in WhatsApp</a></div>
+        <details class="assumptions"><summary>Template and variables for a BSP</summary><p class="mono" id="wa-template"></p><ol id="wa-params"></ol></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- new order -->
+  <section class="card panel" id="panel-new" hidden>
+    <h2>Enter an order for a retailer</h2>
+    <div class="field">
+      <label for="new-retailer">Retailer</label>
+      <select id="new-retailer"></select>
+    </div>
+    <div class="field">
+      <label for="wa-in">Paste a WhatsApp order <span class="hint">one product per line; "10 box", "x 24", "2 dz", "Parle G 70g 20" are all understood</span></label>
+      <textarea id="wa-in" placeholder="[08/12/26, 10:31 AM] Ravi: Namaste sir&#10;1. Parle G 70g - 10 box&#10;2. maggi x 24&#10;Tata salt 20"></textarea>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="parse-btn">Read the message</button><button class="btn ghost" type="button" id="add-line">Add a line by hand</button></div>
+
+    <h3 class="sub">Lines</h3>
+    <p class="hint">Check every line marked <em>check</em> or <em>unmatched</em>: pick the item and confirm the quantity in units. Teach the catalog a retailer's spelling by adding it as an alias on the item.</p>
+    <div class="tablewrap"><table class="breakdown grid"><thead><tr><th>From the message</th><th>Read as</th><th>Item</th><th class="num">Qty (units)</th><th></th></tr></thead><tbody id="draft-body"></tbody></table></div>
+    <p class="empty" id="draft-empty">No lines yet.</p>
+    <div class="field"><label for="new-note">Note on the order <span class="hint">optional — delivery day, scheme, anything the retailer said</span></label><input type="text" id="new-note" maxlength="500"></div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="quote-btn">Price it</button><button class="btn primary" type="button" id="place-btn">Place order</button></div>
+    <ul class="problems" id="quote-problems"></ul>
+    <div id="quote-out"></div>
+  </section>
+
+  <!-- catalog -->
+  <section class="card panel" id="panel-catalog" hidden>
+    <h2>Catalog — price and stock</h2>
+    <p class="hint">What every retailer link shows, live. Prices are per unit, in <span id="cur-word">rupees</span>. Stock goes down when an order is placed and back up if it is cancelled.</p>
+    <div class="tablewrap">
+      <table class="breakdown grid">
+        <thead><tr><th>SKU</th><th>Item</th><th>Unit</th><th class="num">Price</th><th class="num">Tax %</th><th class="num">Case</th><th class="num">MOQ</th><th class="num">Stock</th><th>Live</th><th></th></tr></thead>
+        <tbody id="items-body"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="items-empty" hidden>No items yet. Add one below or import a CSV.</p>
+
+    <h3 class="sub" id="item-form-title">Add an item</h3>
+    <form id="item-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="i-sku">SKU</label><input type="text" id="i-sku" required maxlength="40"></div>
+        <div class="field"><label for="i-name">Name <span class="hint">include the pack size: "Maggi Noodles 70g"</span></label><input type="text" id="i-name" required maxlength="120"></div>
+        <div class="field"><label for="i-cat">Category</label><input type="text" id="i-cat" maxlength="60"></div>
+      </div>
+      <div class="row4">
+        <div class="field"><label for="i-hsn">HSN / item code</label><input type="text" id="i-hsn" maxlength="12"></div>
+        <div class="field"><label for="i-unit">Unit</label><input type="text" id="i-unit" placeholder="pcs" maxlength="12"></div>
+        <div class="field"><label for="i-price">Price per unit</label><input type="text" id="i-price" inputmode="decimal" required></div>
+        <div class="field"><label for="i-mrp">MRP / SRP <span class="hint">optional</span></label><input type="text" id="i-mrp" inputmode="decimal"></div>
+      </div>
+      <div class="row4">
+        <div class="field"><label for="i-tax">Tax rate % <span class="hint">check current rules</span></label><input type="text" id="i-tax" inputmode="decimal"></div>
+        <div class="field"><label for="i-case">Units per case</label><input type="number" id="i-case" min="0" step="1"></div>
+        <div class="field"><label for="i-moq">Minimum order (units)</label><input type="number" id="i-moq" min="0" step="1"></div>
+        <div class="field"><label for="i-stock">Stock (units)</label><input type="number" id="i-stock" min="0" step="1"></div>
+      </div>
+      <div class="field"><label for="i-alias">Aliases <span class="hint">what retailers type for it, separated by ; — "pg; parle"</span></label><input type="text" id="i-alias" maxlength="300"></div>
+      <label class="check"><input type="checkbox" id="i-caseonly"> Sold in whole cases only</label>
+      <label class="check"><input type="checkbox" id="i-active" checked> Show on retailer links</label>
+      <div class="btnrow"><button class="btn primary" type="submit">Save item</button><button class="btn ghost" type="button" id="item-reset">Clear</button></div>
+    </form>
+
+    <h3 class="sub">Spreadsheet in and out</h3>
+    <p class="hint">Columns: sku, name, category, hsn, unit, price, mrp, tax_rate, case_qty, case_only, moq, stock, active, aliases. Only sku, name and price are required. A bad row is reported by line and skipped.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="/api/catalog.csv" download>Download catalog CSV</a>
+      <label class="btn ghost" for="csv-file">Import CSV…</label>
+      <input type="file" id="csv-file" accept=".csv,text/csv" hidden>
+      <select id="csv-mode" aria-label="Import mode"><option value="merge">merge into catalog</option><option value="replace">replace the catalog</option></select>
+    </div>
+  </section>
+
+  <!-- retailers -->
+  <section class="card panel" id="panel-retailers" hidden>
+    <h2>Retailer accounts and their catalog links</h2>
+    <p class="hint">Each retailer gets a private link. Anyone holding it can see your catalog at that retailer's price and order on their account, so send it only to them; <em>New link</em> retires the old one. Links open on this machine as shown; to reach retailers, run the tool with <code>-share-addr</code> and give them the same path on that address.</p>
+    <div class="tablewrap">
+      <table class="breakdown grid">
+        <thead><tr><th>ID</th><th>Retailer</th><th>Phone</th><th>Tax ID</th><th>State</th><th class="num">Disc %</th><th>Link</th><th></th></tr></thead>
+        <tbody id="ret-body"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="ret-empty" hidden>No retailers yet.</p>
+
+    <h3 class="sub" id="ret-form-title">Add a retailer</h3>
+    <form id="ret-form" autocomplete="off">
+      <input type="hidden" id="r-id">
+      <div class="row3">
+        <div class="field"><label for="r-name">Shop name</label><input type="text" id="r-name" required maxlength="120"></div>
+        <div class="field"><label for="r-contact">Contact person</label><input type="text" id="r-contact" maxlength="80"></div>
+        <div class="field"><label for="r-phone">WhatsApp number</label><input type="tel" id="r-phone" maxlength="20"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="r-tax">GSTIN / TIN <span class="hint">GSTIN is checked</span></label><input type="text" id="r-tax" maxlength="20"></div>
+        <div class="field"><label for="r-state">State (India)</label><select id="r-state"></select></div>
+        <div class="field"><label for="r-disc">Trade discount %</label><input type="text" id="r-disc" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label for="r-addr">Delivery address</label><input type="text" id="r-addr" maxlength="240"></div>
+      <label class="check"><input type="checkbox" id="r-active" checked> Account active (link works)</label>
+      <div class="btnrow"><button class="btn primary" type="submit">Save retailer</button><button class="btn ghost" type="button" id="ret-reset">Clear</button></div>
+    </form>
+  </section>
+
+  <!-- settings -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Your business and how orders are priced</h2>
+    <form id="set-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="s-market">Market</label><select id="s-market"><option value="IN">India — GST</option><option value="PH">Philippines — VAT</option></select></div>
+        <div class="field"><label for="s-name">Business name</label><input type="text" id="s-name" maxlength="120"></div>
+        <div class="field"><label for="s-phone">Phone</label><input type="tel" id="s-phone" maxlength="20"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="s-tax">GSTIN / TIN</label><input type="text" id="s-tax" maxlength="20"></div>
+        <div class="field"><label for="s-state">Your state (India) <span class="hint">decides CGST+SGST vs IGST</span></label><select id="s-state"></select></div>
+        <div class="field"><label for="s-deftax">Default tax % for new items <span class="hint">check current rules</span></label><input type="text" id="s-deftax" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label for="s-addr">Address</label><input type="text" id="s-addr" maxlength="240"></div>
+      <div class="row4">
+        <div class="field"><label for="s-prefix">PO prefix</label><input type="text" id="s-prefix" maxlength="12"></div>
+        <div class="field"><label for="s-next">Next PO number</label><input type="number" id="s-next" min="1" step="1"></div>
+        <div class="field"><label for="s-view">Retailers see stock as</label><select id="s-view"><option value="band">in stock / low / out</option><option value="exact">exact units</option></select></div>
+        <div class="field"><label for="s-low">"Low" at or below</label><input type="number" id="s-low" min="0" step="1"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="s-incl"> Catalog prices already include GST / VAT</label>
+      <label class="check"><input type="checkbox" id="s-vat"> VAT-registered (Philippines)</label>
+      <div class="btnrow"><button class="btn primary" type="submit">Save settings</button></div>
+    </form>
+    <div class="note">
+      <p>Tax rates are per item and yours to set — GST and VAT rates and exemptions change, so check current rules for each product. Inside one state an Indian supply carries CGST and SGST at half the rate each; to another state, IGST at the full rate. A Philippine VAT-registered seller adds VAT; a non-VAT seller's orders carry no tax column.</p>
+      <p>A purchase order is not a tax invoice. Raise the invoice from your billing software; the PO's line items and HSN codes are laid out to make that a copy, not a re-key.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No accounts. The tool calls nothing outside. Your order book stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
